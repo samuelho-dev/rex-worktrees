@@ -380,7 +380,9 @@ define(
 define("RexActions", { actions = array(shape({ name = S, args = optional(A) })) })
 define("RexHelperArgs", { properties = shape({ request = shape({ type = literal("string") }) }) })
 define("RexConfigCheck", { path = S, exists = B, diagnostics = array(A) })
-define("RexTaskIdentity", { REX_SESSION = S, REX_BLOCK = S })
+-- Rex 0.1.0-preview.25 exports only REX_BLOCK; earlier releases also export REX_SESSION.
+define("RexTaskIdentity", { REX_SESSION = optional(S), REX_BLOCK = S })
+define("RexBlockLocation", { session_id = S })
 local rect = { predicate = function(v) return check(array(N), v) and #v == 4 end }
 local layout = shape({})
 layout.fields = {
