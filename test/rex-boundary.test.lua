@@ -16,6 +16,7 @@ case " $* " in
   *' actions '*) echo '{"actions":[{"name":"worktrees_request","args":{"properties":{"request":{"type":"string"}}}}]}' ;;
   *' whoami '*) echo '{"host_id":"fixture-host","endpoint":"unix:///fixture.sock","principal":{"transport":"unix"},"tailscale":{"https":{"url":"https://fixture.test"}}}' ;;
   *' session.list_blocks '*) printf '{"blocks":[{"block_id":"block","host_id":"%s","placement":"%s","window_id":"%s"}]}\n' "${REX_TEST_BLOCK_HOST:-fixture-host}" "${REX_TEST_PLACEMENT:-placed}" "${REX_TEST_WINDOW:-window}" ;;
+  *' block inspect '*) printf '{"api":{},"block":{"block_id":"block","window_id":"window"},"session_id":"%s"}\n' "${REX_TEST_BLOCK_SESSION:-session}" ;;
   *' ls '*) echo '{"sessions":[{"session_id":"session","label":"Same label"}]}' ;;
   *' session.focus_block '*) echo '{}' ;;
   *' process '*)
@@ -101,8 +102,16 @@ esac
   assert(not pcall(rex.taskContext, { kind = "existing", id = "session" }, {}, "wrong-host"))
   local context = rex.taskContext({ kind = "existing", id = "session" }, {}, "fixture-host")
   assert(context.sessionId == "session" and context.blockId == "block")
+  -- Rex 0.1.0-preview.25 exports only REX_BLOCK: the session comes from `block inspect`.
   assert(posix.setenv("REX_SESSION", nil))
+  context = rex.taskContext({ kind = "existing", id = "session" }, {}, "fixture-host")
+  assert(context.sessionId == "session" and context.blockId == "block")
+  assert(not pcall(rex.taskContext, { kind = "existing", id = "wrong-session" }, {}, "fixture-host"))
+  assert(posix.setenv("REX_TEST_BLOCK_SESSION", "moved-session", true))
+  assert(not pcall(rex.taskContext, { kind = "existing", id = "session" }, {}, "fixture-host"))
+  assert(posix.setenv("REX_TEST_BLOCK_SESSION", nil))
   assert(posix.setenv("REX_BLOCK", nil))
+  assert(not pcall(rex.taskContext, { kind = "existing", id = "session" }, {}, "fixture-host"))
   assert(found)
   local worktrees = require("worktrees")
   local repo = root .. "/review-repo"

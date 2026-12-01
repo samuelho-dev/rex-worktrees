@@ -198,6 +198,11 @@ function M.openTerminal(session, label, cwd, command, target)
   if not created or not created.block_ids[1] then system.fail("Rex did not return the created window and terminal") end
   return { sessionId = sessionId, windowId = created.window_id, blockId = created.block_ids[1] }
 end
+-- A pane keeps its block ID when its tab moves between sessions, so newer Rex releases
+-- export only REX_BLOCK and the session is read from the server.
+function M.blockSession(blockId)
+  return contracts.decode("RexBlockLocation", M.rex({ "block", "inspect", blockId, "--json" })).session_id
+end
 function M.taskContext(session, settings, expectedHostId)
   if settings.rexBinDir then
     if not system.path.isAbsolute(settings.rexBinDir) then system.fail("REX_BIN_DIR must be absolute") end
@@ -205,7 +210,8 @@ function M.taskContext(session, settings, expectedHostId)
   end
   if settings.rexLocalEndpoint then system.setenv("REX_WORKTREES_LOCAL_ENDPOINT", settings.rexLocalEndpoint) end
   local identity = contracts.validate("RexTaskIdentity", system.environment())
-  local sessionId, blockId = identity.REX_SESSION, identity.REX_BLOCK
+  local blockId = identity.REX_BLOCK
+  local sessionId = identity.REX_SESSION or M.blockSession(blockId)
   if session.kind == "existing" and session.id ~= sessionId then
     system.fail("Task must run in its requested Rex session and terminal")
   end
