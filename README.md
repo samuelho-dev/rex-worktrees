@@ -59,6 +59,10 @@ rex do test/run.lua
 
 It needs git and jj, and makes and removes repositories in a temporary folder.
 
+## Contribute
+
+This repository lives on [Tangled](https://tangled.org/samuelho.tngl.sh/rex-worktrees). [GitHub](https://github.com/samuelho-dev/rex-worktrees) has a copy, updated every 5 minutes. Issues and pull requests are welcome on both. Pull requests are merged on Tangled.
+
 ## License
 
 [MIT](LICENSE)
